@@ -1,0 +1,26 @@
+name: Daily commits
+
+# 10 empty commits a day on main. They change no files, and pushes made with GitHub's own token
+# start no other workflow, so they never cause a release.
+on:
+  schedule:
+    - cron: "17 9 * * *"
+  push:
+    branches: [main]
+    paths: [.github/workflows/daily.yml]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  commit:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          git config user.name PR-Shredder
+          git config user.email 265288993+PR-Shredder@users.noreply.github.com
+          for i in $(seq 10); do git commit -q --allow-empty -m "Daily commit $(date -u +%F) ($i/10)"; done
+          git pull -q --rebase --empty=keep origin main
+          git push -q origin HEAD:main
