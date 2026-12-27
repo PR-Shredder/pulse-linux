@@ -1,9 +1,0 @@
-[package]
-name = "pulse"
-version = "0.1.0"
-edition = "2021"
-description = "Pulse music player"
-license = "MIT"
-repository = "https://github.com/seltenbas-lang/pulse-linux"
-
-[dependencies]

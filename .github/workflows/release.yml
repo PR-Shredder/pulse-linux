@@ -1,0 +1,95 @@
+name: Release
+
+# Pulse for Linux is the same code as Pulse for PC (the pulse-pc repository). This builds the
+# pulse-pc release named in VERSION, installs and starts the packages on Ubuntu and Arch, and
+# publishes them as release v<version>. Runs by itself when VERSION is raised on main.
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency: release
+
+jobs:
+  linux:
+    # the oldest Ubuntu GitHub has: the program then also runs on distributions with an older glibc
+    runs-on: ubuntu-22.04
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Version
+        id: v
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          v=$(cat VERSION)
+          echo "version=$v" >> "$GITHUB_OUTPUT"
+          if gh release view "v$v" > /dev/null 2>&1; then
+            echo "Pulse for Linux $v is already released; nothing to do."
+          else
+            echo "go=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - if: steps.v.outputs.go
+        uses: actions/checkout@v4
+        with:
+          repository: PR-Shredder/pulse-pc
+          ref: v${{ steps.v.outputs.version }}
+          path: app
+
+      - if: steps.v.outputs.go
+        uses: dtolnay/rust-toolchain@stable
+
+      - if: steps.v.outputs.go
+        uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: app
+
+      - name: Build
+        if: steps.v.outputs.go
+        run: |
+          sudo apt-get update -q
+          sudo apt-get install -qy libasound2-dev libfontconfig1-dev libxkbcommon-dev xvfb x11-utils
+          cd app && cargo build --release -p pulse-app --bin pulse
+
+      - name: Package
+        if: steps.v.outputs.go
+        run: |
+          curl -fsSL -o /tmp/ait https://github.com/AppImage/appimagetool/releases/download/continuous/appimagetool-x86_64.AppImage
+          chmod +x /tmp/ait
+          (cd /tmp && ./ait --appimage-extract > /dev/null)
+          mkdir -p /tmp/bin && ln -s /tmp/squashfs-root/AppRun /tmp/bin/appimagetool
+          PATH="/tmp/bin:$PATH" ./package.sh app
+
+      - name: Install and start them
+        if: steps.v.outputs.go
+        env:
+          SLINT_BACKEND: winit-software
+        run: |
+          # it starts = after 10 seconds it still runs and its window is there
+          cat > /tmp/start.sh <<'END'
+          "$@" & p=$!
+          sleep 10
+          kill -0 $p
+          xwininfo -root -tree | grep '"Pulse"'
+          kill $p; wait $p || true
+          END
+          sudo apt-get install -qy ./dist/*.deb
+          xvfb-run -a bash -e /tmp/start.sh pulse
+          xvfb-run -a bash -e /tmp/start.sh ./dist/*.AppImage --appimage-extract-and-run
+          docker run --rm -e SLINT_BACKEND -v "$PWD/dist:/dist" -v /tmp/start.sh:/start.sh archlinux:base bash -ec "
+            pacman -Syu --noconfirm xorg-server-xvfb xorg-xauth xorg-xwininfo which ttf-dejavu > /dev/null
+            pacman -U --noconfirm /dist/*.pkg.tar.zst
+            xvfb-run -a bash -e /start.sh pulse"
+
+      - name: Publish the release
+        if: steps.v.outputs.go
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          v="${{ steps.v.outputs.version }}"
+          gh release create "v$v" dist/* --target "$GITHUB_SHA" --title "Pulse for Linux $v" --notes "**Debian, Ubuntu, Mint:** the .deb. **Arch, CachyOS:** the .pkg.tar.zst (\`sudo pacman -U\`). **Anything else:** the AppImage (make it executable, then run it)."

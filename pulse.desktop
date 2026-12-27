@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=Pulse
+Comment=Music player
+Exec=pulse %u
+Icon=pulse
+Categories=AudioVideo;Audio;Player;
+MimeType=x-scheme-handler/pulse;
+StartupWMClass=pulse
