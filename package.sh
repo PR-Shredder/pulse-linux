@@ -24,7 +24,7 @@ Architecture: amd64
 Maintainer: PR-Shredder <265288993+PR-Shredder@users.noreply.github.com>
 Section: sound
 Priority: optional
-Depends: libc6 (>= 2.35), libgcc-s1, libasound2 | libasound2t64, libfontconfig1, libxkbcommon0, libxkbcommon-x11-0, libx11-6, libx11-xcb1, libxcursor1, libxi6, libegl1, xdg-utils
+Depends: libc6 (>= 2.35), libgcc-s1, libasound2 | libasound2t64, libfontconfig1, libxkbcommon0, libxkbcommon-x11-0, libx11-6, libx11-xcb1, libxcursor1, libxi6, libegl1, xdg-utils, pkexec | policykit-1
 Description: Pulse music player
 END
 dpkg-deb --root-owner-group --build dist/deb "dist/pulse_${v}_amd64.deb"
@@ -39,7 +39,7 @@ pkgdesc="Pulse music player"
 arch=(x86_64)
 url="https://github.com/PR-Shredder/pulse-linux"
 license=(MIT)
-depends=(glibc gcc-libs alsa-lib fontconfig libxkbcommon libxkbcommon-x11 libx11 libxcursor libxi libglvnd xdg-utils)
+depends=(glibc gcc-libs alsa-lib fontconfig libxkbcommon libxkbcommon-x11 libx11 libxcursor libxi libglvnd xdg-utils polkit)
 options=(!strip !debug)
 source=(root.tar)
 noextract=(root.tar)
