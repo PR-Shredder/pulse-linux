@@ -22,5 +22,4 @@ jobs:
           git config user.name PR-Shredder
           git config user.email 265288993+PR-Shredder@users.noreply.github.com
           for i in $(seq 10); do git commit -q --allow-empty -m "Daily commit $(date -u +%F) ($i/10)"; done
-          git pull -q --rebase --empty=keep origin main
           git push -q origin HEAD:main
