@@ -11,6 +11,7 @@ Download from [Releases](https://github.com/PR-Shredder/pulse-linux/releases/lat
 | Arch, CachyOS | `pulse-<version>-1-x86_64.pkg.tar.zst` | `sudo pacman -U pulse-*.pkg.tar.zst` |
 | Others | `Pulse-<version>-x86_64.AppImage` | `chmod +x Pulse-*.AppImage`, then run it |
 
-Pulse looks for new versions itself (Settings → About → Updates) and opens the download page.
+Pulse updates itself when it starts (Settings → About → Update automatically). The packages ask for your
+password then, the AppImage doesn't.
 
 New version: release it in pulse-pc first, then put its number in `VERSION` and push to `main`.
