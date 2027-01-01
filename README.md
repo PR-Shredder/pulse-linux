@@ -1,5 +1,8 @@
 # Pulse for Linux
 
+> **Pulse moved.** Android, Windows, Mac and Linux are together in [Pulse](https://github.com/PR-Shredder/Pulse), and new versions
+> come out [there](https://github.com/PR-Shredder/Pulse/releases/latest). This repository stays, so that an older installed Pulse can still find its way.
+
 The packages of [Pulse for PC](https://github.com/PR-Shredder/pulse-pc) for Linux. The code lives there; this
 repository only builds and packs it.
 
